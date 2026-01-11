@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>استعلام درجات الطلاب</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+body{font-family:Arial;background:#f5f5f5;text-align:center}
+.box{background:white;width:360px;margin:40px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px #ccc}
+input,button{padding:10px;font-size:16px;margin:5px;width:95%}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{border:1px solid #ccc;padding:6px}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h3>📘 استعلام الدرجات</h3>
+
+<input type="text" id="code" placeholder="ادخل كود الطالب">
+<button onclick="search()">عرض النتيجة</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+let data = [];
+
+fetch("grades.xlsx")
+.then(res => res.arrayBuffer())
+.then(buffer => {
+  const workbook = XLSX.read(buffer, {type:"array"});
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  data = XLSX.utils.sheet_to_json(sheet, {defval:""});
+});
+
+function search(){
+  let code = document.getElementById("code").value.trim();
+  let s = data.find(x => String(x["كود الطالب"]).trim() === code);
+
+  if(!s){
+    document.getElementById("result").innerHTML = "❌ كود الطالب غير موجود";
+    return;
+  }
+
+  document.getElementById("result").innerHTML = `
+  <table>
+    <tr><td>الرقم</td><td>${s["الرقم"]}</td></tr>
+    <tr><td>الاسم الثلاثي</td><td>${s["الاسم الثلاثي"]}</td></tr>
+    <tr><td>شهر 1</td><td>${s["شهر 1"]}</td></tr>
+    <tr><td>شهر 2</td><td>${s["شهر 2"]}</td></tr>
+    <tr><td>شهر 3</td><td>${s["شهر 3"]}</td></tr>
+    <tr><td>درجة الشهري</td><td>${s["درجة الشهري"]}</td></tr>
+    <tr><td>درجة اليومي</td><td>${s["درجة اليومي"]}</td></tr>
+    <tr><td>الدرجة النهائية</td><td>${s["الدرجة النهائية"]}</td></tr>
+  </table>`;
+}
+</script>
+
+</body>
+</html>
